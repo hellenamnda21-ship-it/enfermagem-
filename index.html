@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quiz Técnico de Enfermagem</title>
+  <style>
+    body{background:#f0f7ff;font-family:Arial,Helvetica,sans-serif;margin:0;padding:0}
+    #perguntas{background:#fff;border-radius:12px;padding:20px;margin:24px auto;max-width:900px;box-shadow:0 6px 20px rgba(0,0,0,0.08)}
+    h2{color:#0057b8;text-align:center;margin-top:0}
+    .btn{background:#007bff;color:#fff;padding:8px 14px;border:none;border-radius:6px;cursor:pointer}
+    .btn.secondary{background:#6c757d}
+    .pergunta{margin-bottom:14px}
+    .opcoes{margin-left:18px}
+    #placar{font-weight:700;margin-top:12px}
+    #qtdPerguntas{font-weight:700;text-align:center;margin-bottom:10px}
+  </style>
+</head>
+<body>
+  <section id="perguntas">
+    <h2>Quiz - Técnico de Enfermagem</h2>
+    <div id="qtdPerguntas"></div>
+
+    <div id="questionContainer"></div>
+
+    <div style="margin-top:12px;text-align:center;">
+      <button class="btn" id="novaBtn">Nova Pergunta</button>
+      <button class="btn secondary" id="zerarBtn" style="margin-left:8px;">Zerar Placar</button>
+    </div>
+
+    <div id="placar">Acertos: 0 | Erros: 0</div>
+  </section>
+
+  <script>
+    // Banco de perguntas (formato uniforme: enunciado, opcoes array, correta letra maiúscula)
+    const todasPerguntas = [
+      { enunciado: "Quais são os sinais vitais básicos avaliados pelo técnico de enfermagem?", opcoes: ["PA, FR, FC, Temperatura", "PA, Glicemia e Reflexos", "FR e Diurese", "Temperatura e ECG"], correta: "A" },
+      { enunciado: "Qual é o valor normal da frequência respiratória em um adulto?", opcoes: ["5–10 irpm", "12–20 irpm", "20–35 irpm", "40–50 irpm"], correta: "B" },
+      { enunciado: "O que significa assepsia?", opcoes: ["Higienizar apenas as mãos", "Reduzir microorganismos patogênicos", "Eliminar completamente vírus", "Aplicar medicamentos intravenosos"], correta: "B" },
+      { enunciado: "Qual é o local mais comum para aferição de temperatura axilar?", opcoes: ["Testa", "Pescoço", "Axila", "Antebraço"], correta: "C" },
+      { enunciado: "Em caso de parada cardiorrespiratória, qual é a primeira ação?", opcoes: ["Procurar materiais", "Verificar responsividade e acionar ajuda", "Aplicar oxigênio", "Realizar curativo"], correta: "B" },
+      { enunciado: "Qual é o ângulo correto para aplicação de injeção intramuscular?", opcoes: ["10°", "25°", "45°", "90°"], correta: "D" },
+      { enunciado: "Em qual situação é utilizada a via subcutânea?", opcoes: ["Medicamentos irritantes", "Vacinas e insulina", "Soro fisiológico", "Antibioticoterapia venosa"], correta: "B" },
+      { enunciado: "Qual é o equipamento utilizado para medir pressão arterial?", opcoes: ["Estetoscópio apenas", "Oxímetro", "Esfigmomanômetro e estetoscópio", "Glicosímetro"], correta: "C" },
+      { enunciado: "A técnica correta de lavagem das mãos dura aproximadamente:", opcoes: ["5 segundos", "10 segundos", "20–30 segundos", "2 minutos"], correta: "C" },
+      { enunciado: "Qual é o valor normal da saturação periférica (SpO2)?", opcoes: ["60–70%", "75–85%", "90–92%", "≥ 95%"], correta: "D" },
+
+      { enunciado: "Qual o maior órgão do corpo humano?", opcoes: ["Fígado", "Pele", "Coração", "Pulmões"], correta: "B" },
+      { enunciado: "O que é vômito em jato?", opcoes: ["Vômito fraco", "Vômito sem força", "Vômito forte projetado", "Náusea leve"], correta: "C" },
+      { enunciado: "Qual exame verifica glicemia capilar?", opcoes: ["Oxímetro", "Glicosímetro", "Ultrassom", "ECG"], correta: "B" },
+      { enunciado: "Quem pode realizar punção venosa?", opcoes: ["Pessoas sem treinamento", "Técnico habilitado", "Somente médico", "Somente enfermeiro"], correta: "B" },
+      { enunciado: "O que é broncoaspiração?", opcoes: ["Aspiração de saliva", "Entrada de conteúdo estranho nos pulmões", "Tosse leve", "Aumento do muco"], correta: "B" },
+      { enunciado: "A escara é:", opcoes: ["Ferida aberta", "Lesão por pressão", "Corte superficial", "Infecção"], correta: "B" },
+      { enunciado: "Qual o local recomendado para IM no adulto?", opcoes: ["Vasto lateral", "Deltoide", "Glúteo", "Todos"], correta: "D" },
+      { enunciado: "SPO2 abaixo de 90% indica:", opcoes: ["Normal", "Leve", "Grave", "Hipóxia"], correta: "D" },
+      { enunciado: "Em caso de choque, ocorre:", opcoes: ["PA alta", "PA baixa", "FR baixa", "Temperatura alta"], correta: "B" },
+      { enunciado: "A taquipneia é:", opcoes: ["FR rápida", "FR lenta", "FC baixa", "PA alta"], correta: "A" },
+
+      { enunciado: "O que é anasarca?", opcoes: ["Edema generalizado", "Edema local", "Dor intensa", "Hemorragia"], correta: "A" },
+      { enunciado: "Qual a função principal dos leucócitos?", opcoes: ["Transporte de oxigênio", "Defesa do organismo", "Coagulação", "Hidratação"], correta: "B" },
+      { enunciado: "O que significa FC?", opcoes: ["Força cardíaca", "Frequência cardíaca", "Fluxo circulatório", "Função cardiológica"], correta: "B" },
+      { enunciado: "A febre é considerada quando a temperatura está acima de:", opcoes: ["36°C", "37°C", "37,8°C", "39°C"], correta: "C" },
+      { enunciado: "Qual é o tempo ideal de lavagem das mãos?", opcoes: ["5s", "10s", "20–30s", "2 min"], correta: "C" },
+      { enunciado: "O que é taquicardia?", opcoes: ["FC < 60 bpm", "FC > 100 bpm", "FR baixa", "PA baixa"], correta: "B" },
+      { enunciado: "Qual via é utilizada para administração de insulina?", opcoes: ["Intramuscular", "Subcutânea", "Intravenosa", "Oral"], correta: "B" },
+      { enunciado: "O que é hipoglicemia?", opcoes: ["Glicemia alta", "Glicemia baixa", "PA baixa", "FR baixa"], correta: "B" },
+      { enunciado: "A PA 140/90 mmHg indica:", opcoes: ["Normal", "Hipotensão", "Hipertensão", "Choque"], correta: "C" },
+      { enunciado: "O oxímetro mede:", opcoes: ["PA", "Glicemia", "Saturação de O2", "Temperatura"], correta: "C" },
+
+      { enunciado: "O que é hipotermia?", opcoes: ["Temperatura baixa", "Temperatura alta", "PA elevada", "FC baixa"], correta: "A" },
+      { enunciado: "O que é hiperpneia?", opcoes: ["Respiração profunda", "Respiração lenta", "PA alta", "FC baixa"], correta: "A" },
+      { enunciado: "O que é bradicardia?", opcoes: ["FC < 60 bpm", "FC > 100 bpm", "FR alta", "PA baixa"], correta: "A" },
+      { enunciado: "Qual EPIs básicos?", opcoes: ["Luvas", "Máscara", "Avental", "Todos acima"], correta: "D" },
+      { enunciado: "O que é diurese?", opcoes: ["Urina eliminada", "Sangue perdido", "Fezes", "Salivação"], correta: "A" },
+      { enunciado: "Sinal de desidratação:", opcoes: ["Pele seca", "PA alta", "FR baixa", "Temperatura baixa"], correta: "A" },
+      { enunciado: "Pulso filiforme indica:", opcoes: ["Choque", "Febre", "Hipotermia", "Estresse"], correta: "A" },
+      { enunciado: "Evitar contaminação se chama:", opcoes: ["Sepsia", "Antissepsia", "Assepsia", "Esterilização"], correta: "C" },
+      { enunciado: "O que é edema?", opcoes: ["Inchaço", "Dor", "Perda de sangue", "Febre"], correta: "A" },
+
+      { enunciado: "Qual é o valor normal da frequência cardíaca em adulto?", opcoes: ["20–40 bpm", "40–60 bpm", "60–100 bpm", "120–160 bpm"], correta: "C" },
+      { enunciado: "Qual é o nome do equipamento que mede glicemia?", opcoes: ["Oxímetro", "Termômetro", "Glicosímetro", "Estetoscópio"], correta: "C" },
+      { enunciado: "Qual a posição indicada para paciente com dificuldade respiratória?", opcoes: ["Trendelemburg", "Decúbito lateral", "Fowler", "Sims"], correta: "C" },
+      { enunciado: "Qual é a principal função dos glóbulos vermelhos?", opcoes: ["Defesa", "Coagulação", "Transporte de oxigênio", "Produção hormonal"], correta: "C" },
+      { enunciado: "O termo hipoglicemia significa:", opcoes: ["Muito açúcar", "Pouco açúcar", "Muito oxigênio", "Baixa FR"], correta: "B" },
+      { enunciado: "Qual solução é usada para hidratar o paciente?", opcoes: ["SF 0,9%", "Água oxigenada", "Álcool 70%", "PVPI"], correta: "A" },
+      { enunciado: "Qual é o primeiro passo do ABC da emergência?", opcoes: ["Respiração", "Circulação", "Via aérea", "Medicação"], correta: "C" },
+      { enunciado: "A seringa de insulina possui quantas unidades geralmente?", opcoes: ["10", "30", "50", "100"], correta: "D" },
+      { enunciado: "O sinal de cianose indica:", opcoes: ["Febre", "Déficit de oxigenação", "Hipoglicemia", "Hipertensão"], correta: "B" },
+      { enunciado: "Qual é o valor normal da temperatura corporal?", opcoes: ["34–35°C", "35–36°C", "36–37.5°C", "38–39°C"], correta: "C" }
+    ];
+
+    // Estado do quiz
+    let acertos = 0;
+    let erros = 0;
+    let perguntasRestantes = [...todasPerguntas];
+
+    // Funções expostas para evitar problemas de escopo em alguns navegadores/ambientes
+    window.atualizarPlacar = function() {
+      const placar = document.getElementById('placar');
+      placar.textContent = `Acertos: ${acertos} | Erros: ${erros}`;
+    };
+
+    window.novaPergunta = function() {
+      const container = document.getElementById('questionContainer');
+      if (perguntasRestantes.length === 0) {
+        container.innerHTML = '<p><strong>Todas as perguntas foram usadas!</strong></p><p>Zere o placar para reiniciar.</p>';
+        return;
+      }
+
+      const index = Math.floor(Math.random() * perguntasRestantes.length);
+      const item = perguntasRestantes.splice(index, 1)[0];
+
+      // renderiza a pergunta
+      container.innerHTML = '';
+      const p = document.createElement('div');
+      p.className = 'pergunta';
+      const title = document.createElement('p');
+      title.innerHTML = `<strong>${item.enunciado}</strong>`;
+      p.appendChild(title);
+
+      const ul = document.createElement('div');
+      ul.className = 'opcoes';
+      ['A','B','C','D'].forEach((letra, i) => {
+        const label = document.createElement('label');
+        label.style.display = 'block';
+        const radio = document.createElement('input');
+        radio.type = 'radio';
+        radio.name = 'opcao';
+        radio.value = letra;
+        label.appendChild(radio);
+        label.insertAdjacentHTML('beforeend', ` ${letra}) ${item.opcoes[i]}`);
+        ul.appendChild(label);
+      });
+
+      p.appendChild(ul);
+
+      const actions = document.createElement('div');
+      actions.style.marginTop = '8px';
+
+      const btnVer = document.createElement('button');
+      btnVer.className = 'btn';
+      btnVer.textContent = 'Verificar';
+      btnVer.addEventListener('click', function(){ window.corrigir(item.correta); });
+
+      const btnPular = document.createElement('button');
+      btnPular.className = 'btn';
+      btnPular.style.marginLeft = '8px';
+      btnPular.textContent = 'Pular';
+      btnPular.addEventListener('click', window.novaPergunta);
+
+      actions.appendChild(btnVer);
+      actions.appendChild(btnPular);
+
+      const resultadoDiv = document.createElement('div');
+      resultadoDiv.id = 'resultadoPergunta';
+      resultadoDiv.style.marginTop = '10px';
+
+      p.appendChild(actions);
+      p.appendChild(resultadoDiv);
+
+      container.appendChild(p);
+
+      // atualiza quantidade exibida
+      document.getElementById('qtdPerguntas').textContent = `Perguntas Restantes: ${perguntasRestantes.length}`;
+    };
+
+    window.corrigir = function(correta) {
+      const selecionada = document.querySelector('input[name="opcao"]:checked');
+      const resultado = document.getElementById('resultadoPergunta');
+
+      if (!resultado) return; // sem pergunta renderizada
+
+      if (!selecionada) {
+        resultado.innerHTML = '<span style="color:red;">Selecione uma alternativa.</span>';
+        return;
+      }
+
+      if (selecionada.value === correta.toUpperCase()) {
+        acertos++;
+        resultado.innerHTML = '<span style="color:green; font-size:18px;">✔ Resposta correta!</span>';
+      } else {
+        erros++;
+        resultado.innerHTML = `<span style="color:red; font-size:18px;">✘ Incorreto. A alternativa correta é: ${correta.toUpperCase()}</span>`;
+      }
+
+      window.atualizarPlacar();
+    };
+
+    window.zerarPlacar = function() {
+      acertos = 0;
+      erros = 0;
+      perguntasRestantes = [...todasPerguntas];
+      window.atualizarPlacar();
+      window.novaPergunta();
+    };
+
+    // liga botões
+    document.getElementById('novaBtn').addEventListener('click', window.novaPergunta);
+    document.getElementById('zerarBtn').addEventListener('click', window.zerarPlacar);
+
+    // mostra quantidade e inicia
+    document.getElementById('qtdPerguntas').textContent = `Perguntas Restantes: ${perguntasRestantes.length}`;
+    window.atualizarPlacar();
+    window.novaPergunta();
+  </script>
+</body>
+</html>
